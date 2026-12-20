@@ -122,28 +122,10 @@ const DB = {
 };
 
 // ===== UTILITIES =====
-const U = {
-  id() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); },
-  today() { return this.fmt(new Date()); },
-  fmt(d) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  },
-  parseDate(s) { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); },
-  daysBetween(a, b) { return Math.floor((b - a) / 86400000); },
+Object.assign(U, {
   formatDisplay(dateStr) {
     const d = this.parseDate(dateStr);
     return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  },
-  timingLabel(t) {
-    const m = { water_soluble: 'With Water', fat_soluble: 'With Fatty Meal', pre_workout: 'Pre-Workout', post_workout: 'Post-Workout', before_bed: 'Before Bed' };
-    return m[t] || t;
-  },
-  timingIcon(t) {
-    const m = { water_soluble: '💧', fat_soluble: '🥑', pre_workout: '⚡', post_workout: '🏋️', before_bed: '🌙' };
-    return m[t] || '💊';
   },
   freqLabel(f) {
     const m = { once_daily: 'Once Daily', twice_daily: 'Twice Daily', once_weekly: 'Once Weekly' };
@@ -152,22 +134,6 @@ const U = {
   cycleLabel(c) {
     if (!c || c.type === 'continuous') return 'Continuous';
     return `${c.onDays} days on / ${c.offDays} days off`;
-  },
-  isScheduled(supp, dateStr) {
-    const start = this.parseDate(supp.startDate);
-    const date = this.parseDate(dateStr);
-    if (date < start) return false;
-    if (!supp.active) return false;
-    if (supp.cycle && supp.cycle.type === 'cycle') {
-      const cycleStart = supp.cycle.startDate ? this.parseDate(supp.cycle.startDate) : start;
-      const totalCycle = supp.cycle.onDays + supp.cycle.offDays;
-      const dayNum = ((this.daysBetween(cycleStart, date) % totalCycle) + totalCycle) % totalCycle;
-      if (dayNum >= supp.cycle.onDays) return false;
-    }
-    if (supp.frequency === 'once_weekly') {
-      return date.getDay() === start.getDay();
-    }
-    return true;
   },
   dosesPerDay(supp) { return supp.frequency === 'twice_daily' ? 2 : 1; },
   doseLabels(supp) {
@@ -210,7 +176,7 @@ const U = {
 
     return state;
   }
-};
+});
 
 // ===== MAIN APP =====
 const App = {

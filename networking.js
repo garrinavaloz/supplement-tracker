@@ -71,16 +71,7 @@ const DB = {
 };
 
 // ===== UTILITIES =====
-const U = {
-  id() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); },
-  today() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  },
-  fmt(d) {
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  },
-  parseDate(s) { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); },
+Object.assign(U, {
   formatDisplay(dateStr) {
     return this.parseDate(dateStr).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   },
@@ -119,7 +110,7 @@ const U = {
     if (!contact.nextContactDate) return 0;
     return -this.daysUntil(contact.nextContactDate);
   }
-};
+});
 
 // ===== APP =====
 const App = {
