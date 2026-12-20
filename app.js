@@ -635,9 +635,16 @@ const App = {
     _detailSuppId: null,
     _detailSelectedDate: null,
     _detailLogs: null,
+    _consistencyRange: '1m', // '1m' (last month, default) or 'all'
+
+    async setConsistencyRange(range) {
+      this._consistencyRange = range === 'all' ? 'all' : '1m';
+      await this._renderDetail();
+    },
 
     async showDetail(id) {
       this._detailSuppId = id;
+      this._consistencyRange = '1m';
       this._detailCalDate = this._detailCalDate || new Date();
       this._detailSelectedDate = null;
       this._detailLogs = await DB.getAllLogs();
@@ -656,8 +663,15 @@ const App = {
       const start = U.parseDate(supp.startDate);
       const today = new Date(); today.setHours(0,0,0,0);
 
-      // Calculate consistency
-      for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
+      // Calculate consistency over the chosen window (default: last month)
+      let windowStart = new Date(start);
+      if (this._consistencyRange !== 'all') {
+        const monthAgo = new Date(today);
+        monthAgo.setMonth(monthAgo.getMonth() - 1);
+        monthAgo.setDate(monthAgo.getDate() + 1); // today counts, so a month is ~30 days
+        if (monthAgo > windowStart) windowStart = monthAgo;
+      }
+      for (let d = new Date(windowStart); d <= today; d.setDate(d.getDate() + 1)) {
         const ds = U.fmt(d);
         if (!U.isScheduled(supp, ds)) continue;
         totalDays++;
@@ -725,6 +739,10 @@ const App = {
             <div class="stat-box">
               <div class="stat-value text-accent">${consistency}%</div>
               <div class="stat-label">Consistency</div>
+              <div style="display:flex;gap:4px;justify-content:center;margin-top:8px;">
+                <button class="btn-icon" style="font-size:11px;padding:3px 8px;border-radius:8px;${this._consistencyRange === '1m' ? 'background:var(--accent-dim);color:var(--accent);' : ''}" onclick="App.Supplements.setConsistencyRange('1m')">1 month</button>
+                <button class="btn-icon" style="font-size:11px;padding:3px 8px;border-radius:8px;${this._consistencyRange === 'all' ? 'background:var(--accent-dim);color:var(--accent);' : ''}" onclick="App.Supplements.setConsistencyRange('all')">All time</button>
+              </div>
             </div>
             <div class="stat-box">
               <div class="stat-value">${currentStreak}</div>
