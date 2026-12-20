@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>SupTrack pairing</title>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#07070d;color:#f1f5f9;font-family:-apple-system,"Inter",sans-serif;padding:20px;box-sizing:border-box}
+    .card{max-width:320px;width:100%;background:#131320;border:1px solid #262638;border-radius:22px;padding:28px 24px;text-align:center}
+    h1{font-size:22px;margin:0 0 8px}
+    p{color:#8b96ab;font-size:14px;line-height:1.5}
+    button{width:100%;padding:14px;border:none;border-radius:10px;background:linear-gradient(135deg,#4ade80,#22c55e);color:#06210f;font-weight:700;font-size:15px;margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Pair this device</h1>
+    <p id="msg">Tap the button, then open the SupTrack app from your Home Screen and choose "I have a pairing code".</p>
+    <button id="copy">Copy pairing code</button>
+  </div>
+  <script>
+    // The code lives only in the part after '#', which is never sent to a server.
+    const m = location.hash.match(/[#&]pair=([^&]+)/);
+    const code = m ? decodeURIComponent(m[1]) : '';
+    history.replaceState(null, '', location.pathname);
+    const btn = document.getElementById('copy'), msg = document.getElementById('msg');
+    if (!code) { msg.textContent = 'No pairing code found. Scan the QR code again.'; btn.style.display = 'none'; }
+    btn.onclick = async () => {
+      try { await navigator.clipboard.writeText(code); btn.textContent = 'Copied. Now open SupTrack.'; }
+      catch (e) { msg.textContent = 'Copy failed. Press and hold this code, then Copy: ' + code; }
+    };
+  </script>
+</body>
+</html>
