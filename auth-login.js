@@ -15,6 +15,11 @@ Auth._showLogin = function () {
         <input id="auth-email" type="email" placeholder="Email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border-radius:10px;border:1px solid #262638;background:#171726;color:#f1f5f9;font-size:14px;font-family:inherit;">
         <input id="auth-password" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:16px;border-radius:10px;border:1px solid #262638;background:#171726;color:#f1f5f9;font-size:14px;font-family:inherit;">
         <button id="auth-submit" style="width:100%;padding:12px;border-radius:10px;border:none;background:linear-gradient(135deg,#4ade80,#22c55e);color:#06210f;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:0 6px 20px -6px rgba(74,222,128,0.35);">Sign In</button>
+        <button id="auth-code-toggle" style="width:100%;margin-top:10px;padding:8px;border:none;background:none;color:#60a5fa;font-size:13px;cursor:pointer;font-family:inherit;">I have a pairing code</button>
+        <div id="auth-code-box" style="display:none;margin-top:6px;">
+          <input id="auth-code" type="text" placeholder="Paste pairing code" autocomplete="off" autocapitalize="off" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border-radius:10px;border:1px solid #262638;background:#171726;color:#f1f5f9;font-size:14px;font-family:inherit;">
+          <button id="auth-code-go" style="width:100%;padding:12px;border-radius:10px;border:none;background:#262638;color:#f1f5f9;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;">Pair this device</button>
+        </div>
         <p id="auth-error" style="color:#fb7185;font-size:12px;text-align:center;margin-top:12px;min-height:16px;"></p>
       </div>`;
     document.body.appendChild(overlay);
@@ -38,6 +43,20 @@ Auth._showLogin = function () {
         errorEl.textContent = 'Incorrect email or password.';
         return;
       }
+      overlay.remove();
+      resolve();
+    };
+
+    overlay.querySelector('#auth-code-toggle').onclick = () => {
+      overlay.querySelector('#auth-code-box').style.display = 'block';
+      overlay.querySelector('#auth-code').focus();
+    };
+    overlay.querySelector('#auth-code-go').onclick = async () => {
+      errorEl.textContent = '';
+      const creds = Auth.decodePairCode(overlay.querySelector('#auth-code').value);
+      if (!creds) { errorEl.textContent = 'That code is not valid.'; return; }
+      const { error } = await sb.auth.signInWithPassword(creds);
+      if (error) { errorEl.textContent = 'That code did not work.'; return; }
       overlay.remove();
       resolve();
     };

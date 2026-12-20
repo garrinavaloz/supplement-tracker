@@ -13,8 +13,9 @@
 //        https://<site>/#pair=<base64 of email:password>
 //      The part after # is never sent to any server, and is erased from the
 //      address bar immediately. The session is then saved on that device.
-//   4. Last resort only: the old sign-in screen (auth-login.js), so you can
-//      never be locked out of your own data.
+//   4. Last resort only: a small screen (auth-login.js) where you can paste the
+//      pairing code once (needed for the iPhone home-screen app, which has its
+//      own storage separate from Safari) or sign in with email and password.
 //
 // NEVER put the password (or the pairing link) in this repo: it is public.
 const SUPABASE_URL = 'https://elcyebukretkvlwiutcd.supabase.co';
@@ -48,8 +49,13 @@ const Auth = {
     const m = location.hash.match(/[#&]pair=([^&]+)/);
     if (!m) return null;
     history.replaceState(null, '', location.pathname + location.search); // erase it right away
+    return this.decodePairCode(m[1]);
+  },
+
+  // Turns a pairing code (base64 of email:password) into credentials.
+  decodePairCode(code) {
     try {
-      const decoded = atob(decodeURIComponent(m[1]));
+      const decoded = atob(decodeURIComponent(String(code).trim()));
       const i = decoded.indexOf(':');
       if (i < 1) return null;
       return { email: decoded.slice(0, i), password: decoded.slice(i + 1) };
