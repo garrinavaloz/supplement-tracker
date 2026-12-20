@@ -442,6 +442,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.01em; }
   padding: 6px 12px; border-radius: var(--radius-sm);
   transition: all 0.15s var(--ease); font-family: var(--font-body);
 }
+a.nav-btn { text-decoration: none; flex: 1; }
 .nav-btn svg { width: 22px; height: 22px; }
 .nav-btn span { font-size: 10px; font-weight: 650; letter-spacing: 0.3px; }
 .nav-btn.active { color: var(--accent); transform: translateY(-1px); }
