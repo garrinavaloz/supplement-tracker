@@ -1,0 +1,4 @@
+local-config.js
+node_modules/
+.claude/settings.local.json
+pair-link.txt

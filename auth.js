@@ -1,60 +1,82 @@
-// ===== SUPABASE + AUTH GUARD =====
-// Shared by every page: provides `sb` (the Supabase client) and `Auth.guard()`,
-// which blocks the page behind a login form until a valid session exists.
+// ===== SUPABASE CLIENT + SILENT SIGN-IN =====
+// Shared by every page: provides `sb` (the Supabase client) and `Auth.guard()`.
+//
+// There is no login screen in normal use. The database itself stays locked
+// (Row Level Security, see enable_rls.sql): only a signed-in session can read or
+// write data. This file signs in for you, silently, using the first of these
+// that works:
+//   1. A session this browser already saved (the normal case after first use).
+//   2. Credentials in `local-config.js` -- a file that is git-ignored, so it
+//      never reaches GitHub. Only used when the app is opened from this PC
+//      (localhost / file). See local-config.example.js.
+//   3. A one-time "pairing" link: open the site once as
+//        https://<site>/#pair=<base64 of email:password>
+//      The part after # is never sent to any server, and is erased from the
+//      address bar immediately. The session is then saved on that device.
+//   4. Last resort only: the old sign-in screen (auth-login.js), so you can
+//      never be locked out of your own data.
+//
+// NEVER put the password (or the pairing link) in this repo: it is public.
 const SUPABASE_URL = 'https://elcyebukretkvlwiutcd.supabase.co';
+// This is the *public* anon key. It is safe to publish only because RLS blocks
+// all access without a signed-in session.
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVsY3llYnVrcmV0a3Zsd2l1dGNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MTE5MjIsImV4cCI6MjA5MDk4NzkyMn0.upensdcqZOeK2-TXDc-SvIqXFhpXSNv-QsToBe5bS88';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+});
 
 const Auth = {
   async guard() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (session) return;
-    await this._showLogin();
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) return;
+
+      const creds = this._pairingCredentials() || await this._localCredentials();
+      if (creds) {
+        const { error } = await sb.auth.signInWithPassword(creds);
+        if (!error) return;
+        console.warn('Silent sign-in failed:', error.message);
+      }
+    } catch (e) {
+      console.warn('Silent sign-in error:', e);
+    }
+    await this._loadLoginScreen();
   },
 
-  _showLogin() {
+  // One-time pairing link: #pair=base64(email:password)
+  _pairingCredentials() {
+    const m = location.hash.match(/[#&]pair=([^&]+)/);
+    if (!m) return null;
+    history.replaceState(null, '', location.pathname + location.search); // erase it right away
+    try {
+      const decoded = atob(decodeURIComponent(m[1]));
+      const i = decoded.indexOf(':');
+      if (i < 1) return null;
+      return { email: decoded.slice(0, i), password: decoded.slice(i + 1) };
+    } catch (e) { return null; }
+  },
+
+  // Private credentials file, honoured only on this PC.
+  _localCredentials() {
+    const h = location.hostname;
+    const isLocal = location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
+    if (!isLocal) return Promise.resolve(null);
     return new Promise((resolve) => {
-      const overlay = document.createElement('div');
-      overlay.id = 'auth-overlay';
-      overlay.style.cssText = 'position:fixed;inset:0;background:radial-gradient(ellipse 640px 320px at 20% 0%, rgba(74,222,128,0.1), transparent 60%), radial-gradient(ellipse 520px 300px at 100% 10%, rgba(96,165,250,0.08), transparent 60%), #07070d;display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;font-family:"Inter","DM Sans",-apple-system,sans-serif;';
-      overlay.innerHTML = `
-        <div style="width:100%;max-width:320px;background:#131320;border:1px solid #262638;border-radius:22px;padding:32px 26px;box-shadow:0 16px 48px -12px rgba(0,0,0,0.6);">
-          <h1 style="font-family:'Sora','DM Sans',sans-serif;font-size:25px;font-weight:800;margin-bottom:5px;letter-spacing:-0.02em;text-align:center;background:linear-gradient(135deg,#4ade80 10%,#60a5fa 90%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">SupTrack</h1>
-          <p style="color:#5f6b82;font-size:13px;text-align:center;margin-bottom:26px;">Sign in to continue</p>
-          <input id="auth-email" type="email" placeholder="Email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border-radius:10px;border:1px solid #262638;background:#171726;color:#f1f5f9;font-size:14px;font-family:inherit;">
-          <input id="auth-password" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:16px;border-radius:10px;border:1px solid #262638;background:#171726;color:#f1f5f9;font-size:14px;font-family:inherit;">
-          <button id="auth-submit" style="width:100%;padding:12px;border-radius:10px;border:none;background:linear-gradient(135deg,#4ade80,#22c55e);color:#06210f;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:0 6px 20px -6px rgba(74,222,128,0.35);">Sign In</button>
-          <p id="auth-error" style="color:#fb7185;font-size:12px;text-align:center;margin-top:12px;min-height:16px;"></p>
-        </div>`;
-      document.body.appendChild(overlay);
+      const s = document.createElement('script');
+      s.src = 'local-config.js';
+      s.onload = () => resolve(window.SUPTRACK_LOCAL && window.SUPTRACK_LOCAL.email ? window.SUPTRACK_LOCAL : null);
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
+  },
 
-      const emailInput = overlay.querySelector('#auth-email');
-      const passInput = overlay.querySelector('#auth-password');
-      const errorEl = overlay.querySelector('#auth-error');
-      const submitBtn = overlay.querySelector('#auth-submit');
-
-      const attempt = async () => {
-        errorEl.textContent = '';
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Signing in...';
-        const { error } = await sb.auth.signInWithPassword({
-          email: emailInput.value.trim(),
-          password: passInput.value
-        });
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Sign In';
-        if (error) {
-          errorEl.textContent = 'Incorrect email or password.';
-          return;
-        }
-        overlay.remove();
-        resolve();
-      };
-
-      submitBtn.onclick = attempt;
-      passInput.onkeydown = (e) => { if (e.key === 'Enter') attempt(); };
-      emailInput.onkeydown = (e) => { if (e.key === 'Enter') passInput.focus(); };
-      emailInput.focus();
+  _loadLoginScreen() {
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'auth-login.js';
+      s.onload = () => this._showLogin().then(resolve);
+      s.onerror = () => { document.body.insertAdjacentHTML('beforeend', '<p style="color:#fb7185;padding:20px">Could not sign in. Check your connection.</p>'); };
+      document.head.appendChild(s);
     });
   },
 
