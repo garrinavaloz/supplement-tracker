@@ -60,22 +60,7 @@ const DB = {
 };
 
 // ===== UTILITIES =====
-const U = {
-  id() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); },
-  today() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  },
-  fmt(d) {
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  },
-  parseDate(s) { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); },
-  daysBetween(a, b) { return Math.floor((b - a) / 86400000); },
-  addDays(dateStr, n) {
-    const d = this.parseDate(dateStr);
-    d.setDate(d.getDate() + n);
-    return this.fmt(d);
-  },
+Object.assign(U, {
   formatDisplay(dateStr) {
     return this.parseDate(dateStr).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   },
@@ -101,54 +86,6 @@ const U = {
     }
   },
 
-  // Compute history of windows for a flexible-cycle reminder.
-  // rLogs: pre-filtered logs for this reminder (from reminder_logs table).
-  // Returns array of window objects up to and including the current/next window.
-  computeWindowHistory(reminder, rLogs) {
-    if (!reminder.flexibleCycle || !reminder.cycleConfig) return [];
-    const { intervalValue, intervalUnit, windowDays } = reminder.cycleConfig;
-    const intervalDays = intervalUnit === 'weeks' ? intervalValue * 7 : intervalValue;
-    const completions = (rLogs || []).filter(l => l.completed);
-
-    let windowStart = reminder.startDate;
-    const today = this.today();
-    const windows = [];
-    let safety = 0;
-
-    while (windowStart <= today && safety < 1000) {
-      safety++;
-      const windowEnd = this.addDays(windowStart, windowDays - 1);
-      // Search the full interval period — a retroactive log anywhere in the period
-      // (not just within the window) counts and advances the schedule from that date.
-      const periodEnd = this.addDays(windowStart, intervalDays - 1);
-      const completion = completions.find(l => l.date >= windowStart && l.date <= periodEnd);
-
-      windows.push({
-        windowStart,
-        windowEnd,
-        completed: !!completion,
-        completionDate: completion ? completion.date : null,
-        isCurrent: windowStart <= today && windowEnd >= today,
-        isPast: windowEnd < today
-      });
-
-      windowStart = completion
-        ? this.addDays(completion.date, intervalDays)
-        : this.addDays(windowStart, intervalDays);
-    }
-
-    // Append the next upcoming window if we advanced past today
-    if (windowStart > today) {
-      const windowEnd = this.addDays(windowStart, windowDays - 1);
-      windows.push({
-        windowStart, windowEnd,
-        completed: false, completionDate: null,
-        isCurrent: false, isPast: false
-      });
-    }
-
-    return windows;
-  },
 
   // Returns true if this reminder is due (or the window is open) on dateStr.
   isReminderDue(reminder, dateStr, rLogs) {
@@ -226,7 +163,7 @@ const U = {
     const hr = h % 12 || 12;
     return `${hr}:${String(m).padStart(2,'0')} ${ampm}`;
   }
-};
+});
 
 // ===== MAIN APP =====
 const App = {

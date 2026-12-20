@@ -1,39 +1,5 @@
-// Flexible cycle window computation (mirrors reminders.js logic)
-function computeWindowHistory(reminder, rLogs) {
-  if (!reminder.flexibleCycle || !reminder.cycleConfig) return [];
-  const { intervalValue, intervalUnit, windowDays } = reminder.cycleConfig;
-  const intervalDays = intervalUnit === 'weeks' ? intervalValue * 7 : intervalValue;
-  const completions = (rLogs || []).filter(l => l.completed);
-  let windowStart = reminder.startDate;
-  const today = U.today();
-  const windows = [];
-  let safety = 0;
-  while (windowStart <= today && safety < 1000) {
-    safety++;
-    const ws = windowStart;
-    const weDate = U.parseDate(ws);
-    weDate.setDate(weDate.getDate() + windowDays - 1);
-    const we = `${weDate.getFullYear()}-${String(weDate.getMonth()+1).padStart(2,'0')}-${String(weDate.getDate()).padStart(2,'0')}`;
-    const completion = completions.find(l => l.date >= ws && l.date <= we);
-    windows.push({ windowStart: ws, windowEnd: we, completed: !!completion, completionDate: completion?.date || null });
-    if (completion) {
-      const nd = U.parseDate(completion.date);
-      nd.setDate(nd.getDate() + intervalDays);
-      windowStart = `${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,'0')}-${String(nd.getDate()).padStart(2,'0')}`;
-    } else {
-      const nd = U.parseDate(ws);
-      nd.setDate(nd.getDate() + intervalDays);
-      windowStart = `${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,'0')}-${String(nd.getDate()).padStart(2,'0')}`;
-    }
-  }
-  if (windowStart > today) {
-    const weDate = U.parseDate(windowStart);
-    weDate.setDate(weDate.getDate() + windowDays - 1);
-    const we = `${weDate.getFullYear()}-${String(weDate.getMonth()+1).padStart(2,'0')}-${String(weDate.getDate()).padStart(2,'0')}`;
-    windows.push({ windowStart, windowEnd: we, completed: false, completionDate: null });
-  }
-  return windows;
-}
+// Window computation now lives in utils.js (shared with reminders.js)
+const computeWindowHistory = (reminder, rLogs) => U.computeWindowHistory(reminder, rLogs);
 
 function isCustomReminderDue(reminder, dateStr, rLogs) {
   if (!reminder.active || dateStr < reminder.startDate) return false;
@@ -57,37 +23,7 @@ function isCustomReminderDue(reminder, dateStr, rLogs) {
 }
 
 // ===== UTILITIES (subset of app.js) =====
-const U = {
-  today() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  },
-  parseDate(s) { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); },
-  daysBetween(a, b) { return Math.floor((b - a) / 86400000); },
-  isScheduled(supp, dateStr) {
-    const start = this.parseDate(supp.startDate);
-    const date = this.parseDate(dateStr);
-    if (date < start || !supp.active) return false;
-    if (supp.cycle && supp.cycle.type === 'cycle') {
-      const cycleStart = supp.cycle.startDate ? this.parseDate(supp.cycle.startDate) : start;
-      const total = supp.cycle.onDays + supp.cycle.offDays;
-      const dayNum = ((this.daysBetween(cycleStart, date) % total) + total) % total;
-      if (dayNum >= supp.cycle.onDays) return false;
-    }
-    if (supp.frequency === 'once_weekly') {
-      return date.getDay() === start.getDay();
-    }
-    return true;
-  },
-  timingLabel(t) {
-    const m = { water_soluble: 'With Water', fat_soluble: 'With Fatty Meal', pre_workout: 'Pre-Workout', post_workout: 'Post-Workout', before_bed: 'Before Bed' };
-    return m[t] || t;
-  },
-  timingIcon(t) {
-    const m = { water_soluble: '💧', fat_soluble: '🥑', pre_workout: '⚡', post_workout: '🏋️', before_bed: '🌙' };
-    return m[t] || '💊';
-  }
-};
+
 
 // ===== DATA =====
 async function getSupplements() {
