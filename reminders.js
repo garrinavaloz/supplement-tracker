@@ -260,7 +260,7 @@ const App = {
               ${completed ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
             </button>
             <div class="reminder-item-info" onclick="App.Detail.show('${reminder.id}')">
-              <div class="reminder-item-name">${reminder.name}${doseLabel}</div>
+              <div class="reminder-item-name">${U.esc(reminder.name)}${doseLabel}</div>
               <div class="reminder-item-detail">${U.freqLabel(reminder)}${timeStr ? ' · ' + timeStr : ''}</div>
             </div>
             <span class="card-badge ${completed ? 'badge-green' : 'badge-yellow'}">${completed ? 'Done' : 'Pending'}</span>
@@ -285,10 +285,10 @@ const App = {
         const timeDisplay = r.timeOfDay ? U.formatTime(r.timeOfDay) : '';
         return `<div class="card" onclick="App.Detail.show('${r.id}')">
           <div class="card-header">
-            <span class="card-title">${r.name}</span>${badge}
+            <span class="card-title">${U.esc(r.name)}</span>${badge}
           </div>
           <div class="card-subtitle">${U.freqLabel(r)}${timeDisplay ? ' · ' + timeDisplay : ''}</div>
-          ${r.description ? `<div style="font-size:12px;color:var(--text-muted);margin-top:6px;">${r.description}</div>` : ''}
+          ${r.description ? `<div style="font-size:12px;color:var(--text-muted);margin-top:6px;">${U.esc(r.description)}</div>` : ''}
         </div>`;
       };
 
@@ -365,8 +365,8 @@ const App = {
         return `<div class="card" style="${doneStyle}cursor:default;">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
             <div style="flex:1;" onclick="App.Detail.show('${r.id}')">
-              <div style="font-size:15px;font-weight:600;">${r.name}</div>
-              ${r.description ? `<div style="font-size:12px;color:var(--text-muted);margin-top:3px;">${r.description}</div>` : ''}
+              <div style="font-size:15px;font-weight:600;">${U.esc(r.name)}</div>
+              ${r.description ? `<div style="font-size:12px;color:var(--text-muted);margin-top:3px;">${U.esc(r.description)}</div>` : ''}
               ${doneLine}
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
@@ -525,7 +525,7 @@ const App = {
 
         html += `<div class="card" style="cursor:default;margin-bottom:8px;">
           <div class="card-header">
-            <span class="card-title" style="font-size:14px;">${r.name}</span>${badge}
+            <span class="card-title" style="font-size:14px;">${U.esc(r.name)}</span>${badge}
           </div>
           <div class="card-subtitle">${U.freqLabel(r)}</div>
         </div>`;
@@ -596,8 +596,8 @@ const App = {
           <button class="btn-back" onclick="App.switchTab('standing')">&#8249; Back</button>
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px;">
             <div style="flex:1;">
-              <h2 style="font-size:22px;font-weight:700;line-height:1.2;">${reminder.name}</h2>
-              ${reminder.description ? `<p style="font-size:13px;color:var(--text-secondary);margin-top:6px;">${reminder.description}</p>` : ''}
+              <h2 style="font-size:22px;font-weight:700;line-height:1.2;">${U.esc(reminder.name)}</h2>
+              ${reminder.description ? `<p style="font-size:13px;color:var(--text-secondary);margin-top:6px;">${U.esc(reminder.description)}</p>` : ''}
             </div>
             <span class="card-badge ${impBadgeClass[reminder.importance]||'badge-blue'}" style="flex-shrink:0;margin-top:4px;">
               ${importanceLabels[reminder.importance]||'Medium'}
@@ -714,8 +714,8 @@ const App = {
 
         <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px;">
           <div style="flex:1">
-            <h2 style="font-size:22px;font-weight:700;line-height:1.2;">${reminder.name}</h2>
-            ${reminder.description ? `<p style="font-size:13px;color:var(--text-secondary);margin-top:6px;">${reminder.description}</p>` : ''}
+            <h2 style="font-size:22px;font-weight:700;line-height:1.2;">${U.esc(reminder.name)}</h2>
+            ${reminder.description ? `<p style="font-size:13px;color:var(--text-secondary);margin-top:6px;">${U.esc(reminder.description)}</p>` : ''}
           </div>
           <span class="card-badge ${reminder.active ? 'badge-green' : 'badge-red'}" style="flex-shrink:0;margin-top:4px;">
             ${reminder.active ? 'Active' : 'Paused'}
@@ -935,11 +935,11 @@ const App = {
     const html = `
       <div class="form-group">
         <label class="form-label">Name</label>
-        <input class="form-input" id="f-name" placeholder="e.g. Call a friend" value="${r?.name || ''}">
+        <input class="form-input" id="f-name" placeholder="e.g. Call a friend" value="${U.esc(r?.name || '')}">
       </div>
       <div class="form-group">
         <label class="form-label">Description</label>
-        <textarea class="form-textarea" id="f-desc" placeholder="Optional details...">${r?.description || ''}</textarea>
+        <textarea class="form-textarea" id="f-desc" placeholder="Optional details...">${U.esc(r?.description || '')}</textarea>
       </div>
 
       ${!isEdit ? `

@@ -3,6 +3,15 @@
 // Each page script extends this with its own page-specific helpers via
 // Object.assign(U, { ... }) (a page-level method with the same name wins).
 const U = {
+  // Escape text before putting it into HTML (names, notes, etc. typed by the user).
+  esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+  },
+  // Only allow http(s) links; anything else (e.g. javascript:) becomes '#'.
+  safeUrl(u) {
+    const s = String(u || '').trim();
+    return /^https?:\/\//i.test(s) ? this.esc(s) : '#';
+  },
   id() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); },
   today() { return this.fmt(new Date()); },
   fmt(d) {

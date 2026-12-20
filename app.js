@@ -291,8 +291,8 @@ const App = {
               ${item.taken ? '✓' : ''}
             </button>
             <div class="today-item-info">
-              <div class="today-item-name">${item.supp.name}</div>
-              <div class="today-item-detail">${item.supp.dosage}${doseInfo}</div>
+              <div class="today-item-name">${U.esc(item.supp.name)}</div>
+              <div class="today-item-detail">${U.esc(item.supp.dosage)}${doseInfo}</div>
             </div>
           </div>`;
         });
@@ -416,9 +416,9 @@ const App = {
             const doseLabel = doses > 1 ? ` (${U.doseLabels(s)[i]})` : '';
             html += `<div class="card" style="cursor:default">
               <div class="card-header">
-                <span class="card-title">${s.name}${doseLabel}</span>${badge}
+                <span class="card-title">${U.esc(s.name)}${doseLabel}</span>${badge}
               </div>
-              <div class="card-subtitle">${s.dosage} · ${U.timingLabel(s.timing)}</div>
+              <div class="card-subtitle">${U.esc(s.dosage)} · ${U.timingLabel(s.timing)}</div>
             </div>`;
           }
         });
@@ -458,9 +458,9 @@ const App = {
             </div>
             <div class="supp-info">
               <div class="card-header">
-                <span class="card-title">${s.name}</span>${statusBadge}
+                <span class="card-title">${U.esc(s.name)}</span>${statusBadge}
               </div>
-              <div class="card-subtitle">${s.dosage} · ${U.freqLabel(s.frequency)} · ${U.cycleLabel(s.cycle)}</div>
+              <div class="card-subtitle">${U.esc(s.dosage)} · ${U.freqLabel(s.frequency)} · ${U.cycleLabel(s.cycle)}</div>
             </div>
           </div>
         </div>`;
@@ -474,7 +474,7 @@ const App = {
       const html = `
         <div class="form-group">
           <label class="form-label">Supplement Name</label>
-          <input class="form-input" id="f-name" placeholder="e.g. Vitamin D3" value="${supp?.name || ''}">
+          <input class="form-input" id="f-name" placeholder="e.g. Vitamin D3" value="${U.esc(supp?.name || '')}">
         </div>
         <div class="form-group">
           <label class="form-label">Type</label>
@@ -486,7 +486,7 @@ const App = {
         </div>
         <div class="form-group">
           <label class="form-label">Dosage</label>
-          <input class="form-input" id="f-dosage" placeholder="e.g. 5000 IU" value="${supp?.dosage || ''}">
+          <input class="form-input" id="f-dosage" placeholder="e.g. 5000 IU" value="${U.esc(supp?.dosage || '')}">
         </div>
         <div class="form-group">
           <label class="form-label">Frequency</label>
@@ -530,11 +530,11 @@ const App = {
         </div>
         <div class="form-group">
           <label class="form-label">Purpose</label>
-          <textarea class="form-textarea" id="f-purpose" placeholder="Why are you taking this?">${supp?.purpose || ''}</textarea>
+          <textarea class="form-textarea" id="f-purpose" placeholder="Why are you taking this?">${U.esc(supp?.purpose || '')}</textarea>
         </div>
         <div class="form-group">
           <label class="form-label">Buy Link</label>
-          <input class="form-input" id="f-buy-link" type="url" placeholder="https://amazon.com/..." value="${supp?.buyLink || ''}">
+          <input class="form-input" id="f-buy-link" type="url" placeholder="https://amazon.com/..." value="${U.esc(supp?.buyLink || '')}">
         </div>
         ${isEdit ? `
         <div class="form-group">
@@ -715,7 +715,7 @@ const App = {
         modHtml = supp.modifications.slice().reverse().map(m =>
           `<div class="mod-entry">
             <div class="mod-date">${new Date(m.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-            <div>${m.changes.join(', ')}</div>
+            <div>${U.esc(m.changes.join(', '))}</div>
           </div>`
         ).join('');
       } else {
@@ -729,8 +729,8 @@ const App = {
             ${U.timingIcon(supp.timing)}
           </div>
           <div>
-            <h2 style="font-size:22px;font-weight:700;">${supp.name}</h2>
-            <p class="text-muted" style="font-size:13px">${supp.type} · ${supp.dosage}</p>
+            <h2 style="font-size:22px;font-weight:700;">${U.esc(supp.name)}</h2>
+            <p class="text-muted" style="font-size:13px">${supp.type} · ${U.esc(supp.dosage)}</p>
           </div>
         </div>
 
@@ -774,8 +774,8 @@ const App = {
           <div class="detail-row"><span class="detail-label">Cycle</span><span class="detail-value">${U.cycleLabel(supp.cycle)}</span></div>
           <div class="detail-row"><span class="detail-label">Started</span><span class="detail-value">${U.formatDisplay(supp.startDate)}</span></div>
           <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value">${supp.active ? '🟢 Active' : '🔴 Paused'}</span></div>
-          <div class="detail-row"><span class="detail-label">Purpose</span><span class="detail-value" style="max-width:60%">${supp.purpose || '—'}</span></div>
-          ${supp.buyLink ? `<div class="detail-row"><span class="detail-label">Buy</span><span class="detail-value"><a href="${supp.buyLink}" target="_blank" rel="noopener" style="color:var(--accent-blue);text-decoration:none;">🛒 Open link</a></span></div>` : ''}
+          <div class="detail-row"><span class="detail-label">Purpose</span><span class="detail-value" style="max-width:60%">${U.esc(supp.purpose || '—')}</span></div>
+          ${supp.buyLink ? `<div class="detail-row"><span class="detail-label">Buy</span><span class="detail-value"><a href="${U.safeUrl(supp.buyLink)}" target="_blank" rel="noopener" style="color:var(--accent-blue);text-decoration:none;">🛒 Open link</a></span></div>` : ''}
         </div>
 
         <div class="detail-section">
@@ -885,11 +885,11 @@ const App = {
 
       // Show details as they were on this date
       html += `<div class="detail-section-title" style="margin-top:8px">Details on this date</div>`;
-      html += `<div class="detail-row"><span class="detail-label">Dosage</span><span class="detail-value">${stateAtDate.dosage}</span></div>`;
+      html += `<div class="detail-row"><span class="detail-label">Dosage</span><span class="detail-value">${U.esc(stateAtDate.dosage)}</span></div>`;
       html += `<div class="detail-row"><span class="detail-label">Frequency</span><span class="detail-value">${U.freqLabel(stateAtDate.frequency)}</span></div>`;
       html += `<div class="detail-row"><span class="detail-label">Timing</span><span class="detail-value">${U.timingLabel(stateAtDate.timing)}</span></div>`;
       html += `<div class="detail-row"><span class="detail-label">Cycle</span><span class="detail-value">${U.cycleLabel(stateAtDate.cycle)}</span></div>`;
-      html += `<div class="detail-row"><span class="detail-label">Purpose</span><span class="detail-value" style="max-width:60%">${stateAtDate.purpose || '—'}</span></div>`;
+      html += `<div class="detail-row"><span class="detail-label">Purpose</span><span class="detail-value" style="max-width:60%">${U.esc(stateAtDate.purpose || '—')}</span></div>`;
 
       return html;
     },
@@ -943,10 +943,10 @@ const App = {
         const latest = full.entries.length > 0 ? full.entries[full.entries.length - 1] : null;
         html += `<div class="card metric-card" onclick="App.Metrics.showDetail('${m.id}')">
           <div class="card-header">
-            <span class="card-title">${m.name}</span>
+            <span class="card-title">${U.esc(m.name)}</span>
             <span class="card-badge badge-blue">${full.entries.length} entries</span>
           </div>
-          <div class="card-subtitle">${latest ? `Latest: ${latest.value} ${latest.unit || ''} (${U.formatDisplay(latest.date)})` : 'No entries yet'}</div>
+          <div class="card-subtitle">${latest ? `Latest: ${U.esc(latest.value)} ${U.esc(latest.unit || '')} (${U.formatDisplay(latest.date)})` : 'No entries yet'}</div>
         </div>`;
       }
       container.innerHTML = html;
@@ -968,18 +968,18 @@ const App = {
       const html = `
         <div class="form-group">
           <label class="form-label">Metric Name</label>
-          <input class="form-input" id="f-metric-name" placeholder="e.g. Vitamin D Level" value="${metric?.name || ''}">
+          <input class="form-input" id="f-metric-name" placeholder="e.g. Vitamin D Level" value="${U.esc(metric?.name || '')}">
         </div>
         <div class="form-group">
           <label class="form-label">Unit of Measurement</label>
-          <input class="form-input" id="f-metric-unit" placeholder="e.g. ng/mL, mg/dL, bpm" value="${metric?.unit || ''}">
+          <input class="form-input" id="f-metric-unit" placeholder="e.g. ng/mL, mg/dL, bpm" value="${U.esc(metric?.unit || '')}">
         </div>
         <div class="form-group">
           <label class="form-label">Link to Supplements (optional)</label>
           <div class="checkbox-group" id="f-metric-supps">
             ${App._suppsCache.map(s => {
               const sel = metric?.linkedSupplements?.includes(s.id) ? 'selected' : '';
-              return `<div class="checkbox-option ${sel}" data-id="${s.id}" onclick="this.classList.toggle('selected')">${s.name}</div>`;
+              return `<div class="checkbox-option ${sel}" data-id="${s.id}" onclick="this.classList.toggle('selected')">${U.esc(s.name)}</div>`;
             }).join('')}
           </div>
         </div>
@@ -1065,17 +1065,17 @@ const App = {
         entriesHtml = metric.entries.slice().reverse().map(e =>
           `<div class="card" style="cursor:default">
             <div class="card-header">
-              <span class="card-title">${e.value} ${e.unit || ''}</span>
+              <span class="card-title">${U.esc(e.value)} ${U.esc(e.unit || '')}</span>
               <span class="card-badge badge-blue">${U.formatDisplay(e.date)}</span>
             </div>
-            <div class="card-subtitle">${e.method || 'No method recorded'}</div>
+            <div class="card-subtitle">${U.esc(e.method || 'No method recorded')}</div>
           </div>`
         ).join('');
       }
 
       const html = `
-        <h2 style="font-size:22px;font-weight:700;margin-bottom:4px;">${metric.name}</h2>
-        <p class="text-muted mb-8">${metric.unit ? `Measured in ${metric.unit}` : ''}</p>
+        <h2 style="font-size:22px;font-weight:700;margin-bottom:4px;">${U.esc(metric.name)}</h2>
+        <p class="text-muted mb-8">${metric.unit ? `Measured in ${U.esc(metric.unit)}` : ''}</p>
 
         <button class="btn btn-primary btn-sm mb-8" onclick="App.Metrics.openAddEntry('${metric.id}')">+ Log Measurement</button>
         <button class="btn btn-secondary btn-sm mb-8" onclick="App.Metrics.openAddModal('${metric.id}')" style="margin-left:8px">Edit</button>
@@ -1090,8 +1090,8 @@ const App = {
         <div class="detail-section">
           <div class="detail-section-title">Linked Supplements</div>
           ${linked.map(s => `<div class="card" style="cursor:default">
-            <div class="card-title">${s.name}</div>
-            <div class="card-subtitle">${s.dosage} · Started ${U.formatDisplay(s.startDate)}</div>
+            <div class="card-title">${U.esc(s.name)}</div>
+            <div class="card-subtitle">${U.esc(s.dosage)} · Started ${U.formatDisplay(s.startDate)}</div>
           </div>`).join('')}
         </div>` : ''}
 
