@@ -69,7 +69,7 @@ async function getCustomReminders() {
 }
 
 async function getReminderLogsForDate(dateStr) {
-  const { data, error } = await sb.from('reminder_logs').select('*').eq('date', dateStr).eq('completed', true);
+  const { data, error } = await sb.from('reminder_logs').select('reminder_id,dose_index').eq('date', dateStr).eq('completed', true);
   if (error) return {};
   const map = {};
   (data || []).forEach(l => { map[l.reminder_id + '_' + l.dose_index] = true; });
@@ -77,7 +77,7 @@ async function getReminderLogsForDate(dateStr) {
 }
 
 async function getAllReminderLogs() {
-  const { data, error } = await sb.from('reminder_logs').select('*').eq('completed', true);
+  const { data, error } = await sb.from('reminder_logs').select('reminder_id,date,completed,dose_index').eq('completed', true).order('date');
   if (error) return [];
   return data || [];
 }
@@ -188,7 +188,7 @@ function renderReminders(supplements, suppLogs, weightLogged, today, customRemin
         <a href="${href}" class="home-reminder-item" style="margin-bottom:6px;">
           <div class="home-reminder-dot" style="background:var(--accent);"></div>
           <div class="home-reminder-info">
-            <span class="home-reminder-name">🏋️ ${w.name}</span>
+            <span class="home-reminder-name">🏋️ ${U.esc(w.name)}</span>
             <span class="home-reminder-dose">${todaysWorkout.dayName}${muscles ? ' · ' + muscles : ''}</span>
           </div>
           ${badge}
@@ -204,7 +204,7 @@ function renderReminders(supplements, suppLogs, weightLogged, today, customRemin
       <a href="networking.html" class="home-reminder-item" style="margin-bottom:6px;">
         <div class="home-reminder-dot" style="background:#a78bfa;"></div>
         <div class="home-reminder-info">
-          <span class="home-reminder-name">${method} ${c.name}</span>
+          <span class="home-reminder-name">${method} ${U.esc(c.name)}</span>
           <span class="home-reminder-dose">${daysOver === 0 ? 'Due today' : daysOver + 'd overdue'} · Networking</span>
         </div>
         <span class="card-badge" style="background:rgba(167,139,250,0.15);color:#a78bfa;">Reach out</span>
@@ -236,7 +236,7 @@ function renderReminders(supplements, suppLogs, weightLogged, today, customRemin
       <a href="reminders.html" class="home-reminder-item" style="margin-bottom:6px;">
         <div class="home-reminder-dot" style="background:${dotColor};"></div>
         <div class="home-reminder-info">
-          <span class="home-reminder-name">${r.name}</span>
+          <span class="home-reminder-name">${U.esc(r.name)}</span>
           <span class="home-reminder-dose">Standing · ${r.importance.charAt(0).toUpperCase()+r.importance.slice(1)}</span>
         </div>
         <span class="card-badge badge-blue">Open</span>
@@ -258,7 +258,7 @@ function renderReminders(supplements, suppLogs, weightLogged, today, customRemin
         <a href="reminders.html" class="home-reminder-item" style="margin-bottom:6px;">
           <div class="home-reminder-dot" style="background:var(--accent-blue);"></div>
           <div class="home-reminder-info">
-            <span class="home-reminder-name">${r.name}${doseLabel}</span>
+            <span class="home-reminder-name">${U.esc(r.name)}${doseLabel}</span>
             <span class="home-reminder-dose">Reminder${r.timeOfDay ? ' · ' + r.timeOfDay : ''}</span>
           </div>
           <span class="card-badge badge-blue">Pending</span>
@@ -301,8 +301,8 @@ function renderReminders(supplements, suppLogs, weightLogged, today, customRemin
           <a href="supplements.html" class="home-reminder-item">
             <div class="home-reminder-dot"></div>
             <div class="home-reminder-info">
-              <span class="home-reminder-name">${item.name}${item.doseLabel}</span>
-              <span class="home-reminder-dose">${item.dosage || ''}</span>
+              <span class="home-reminder-name">${U.esc(item.name)}${item.doseLabel}</span>
+              <span class="home-reminder-dose">${U.esc(item.dosage || '')}</span>
             </div>
             <span class="card-badge badge-yellow">Pending</span>
           </a>`;

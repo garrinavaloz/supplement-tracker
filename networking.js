@@ -187,13 +187,13 @@ const App = {
         }
         return `<div class="card" onclick="App.Detail.show('${c.id}')">
           <div class="card-header">
-            <span class="card-title">${c.name}</span>${badge}
+            <span class="card-title">${U.esc(c.name)}</span>${badge}
           </div>
           <div class="card-subtitle">
             ${last ? `${U.methodIcon(last.method)} Last contact: ${U.formatShort(last.date)}` : 'No contact logged'}
             ${c.stayInContact ? ` · ${U.freqLabel(c.contactFrequency)}` : ''}
           </div>
-          ${c.description ? `<div style="font-size:12px;color:var(--text-muted);margin-top:5px;">${c.description}</div>` : ''}
+          ${c.description ? `<div style="font-size:12px;color:var(--text-muted);margin-top:5px;">${U.esc(c.description)}</div>` : ''}
         </div>`;
       };
 
@@ -248,7 +248,7 @@ const App = {
         return `<div class="card net-contact-card" onclick="App.Detail.show('${c.id}')">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
             <div style="flex:1;">
-              <div style="font-size:15px;font-weight:700;">${c.name}</div>
+              <div style="font-size:15px;font-weight:700;">${U.esc(c.name)}</div>
               <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">
                 ${c.relationship.charAt(0).toUpperCase()+c.relationship.slice(1)}
                 ${c.contactMethod ? ' · Pref: ' + U.methodLabel(c.contactMethod) : ''}
@@ -271,7 +271,7 @@ const App = {
         const until = U.daysUntil(c.nextContactDate);
         return `<div class="card" onclick="App.Detail.show('${c.id}')">
           <div class="card-header">
-            <span class="card-title">${c.name}</span>
+            <span class="card-title">${U.esc(c.name)}</span>
             <span class="card-badge badge-blue">In ${until}d</span>
           </div>
           <div class="card-subtitle">${U.formatShort(c.nextContactDate)} · ${U.freqLabel(c.contactFrequency)}</div>
@@ -350,13 +350,13 @@ const App = {
 
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px;">
           <div style="flex:1;">
-            <h2 style="font-size:22px;font-weight:700;">${c.name}</h2>
+            <h2 style="font-size:22px;font-weight:700;">${U.esc(c.name)}</h2>
             <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">
               ${c.relationship.charAt(0).toUpperCase()+c.relationship.slice(1)}
               ${c.contactMethod ? ' · Prefers ' + U.methodIcon(c.contactMethod) + ' ' + U.methodLabel(c.contactMethod) : ''}
             </div>
-            ${c.description ? `<p style="font-size:13px;color:var(--text-secondary);margin-top:8px;">${c.description}</p>` : ''}
-            ${c.phone ? `<a href="tel:${c.phone.replace(/\s/g,'')}" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:600;color:var(--accent-blue);text-decoration:none;">📞 ${c.phone}</a>` : ''}
+            ${c.description ? `<p style="font-size:13px;color:var(--text-secondary);margin-top:8px;">${U.esc(c.description)}</p>` : ''}
+            ${c.phone ? `<a href="tel:${c.phone.replace(/\s/g,'')}" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:600;color:var(--accent-blue);text-decoration:none;">📞 ${U.esc(c.phone)}</a>` : ''}
           </div>
           ${statusBadge}
         </div>
@@ -404,7 +404,7 @@ const App = {
         <div class="net-log-row">
           <div style="flex:1;">
             <div style="font-size:14px;font-weight:600;">${U.methodIcon(l.method)} ${U.methodLabel(l.method)} · ${U.formatShort(l.date)}</div>
-            ${l.description ? `<div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${l.description}</div>` : ''}
+            ${l.description ? `<div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${U.esc(l.description)}</div>` : ''}
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0;">
             <button class="btn btn-secondary btn-sm" onclick="App.openLogModal('${l.contact_id}', ${l.id})">Edit</button>
@@ -459,7 +459,7 @@ const App = {
           html += `<div class="net-log-row" style="margin-bottom:10px;">
             <div style="flex:1;">
               <div style="font-size:14px;font-weight:600;">${U.methodIcon(l.method)} ${U.methodLabel(l.method)}</div>
-              ${l.description ? `<div style="font-size:13px;color:var(--text-secondary);margin-top:3px;">${l.description}</div>` : ''}
+              ${l.description ? `<div style="font-size:13px;color:var(--text-secondary);margin-top:3px;">${U.esc(l.description)}</div>` : ''}
             </div>
             <div style="display:flex;gap:6px;">
               <button class="btn btn-secondary btn-sm" onclick="App.openLogModal('${l.contact_id}', ${l.id})">Edit</button>
@@ -514,7 +514,7 @@ const App = {
     const html = `
       <div class="form-group">
         <label class="form-label">Name</label>
-        <input class="form-input" id="f-name" placeholder="Full name" value="${c?.name || ''}">
+        <input class="form-input" id="f-name" placeholder="Full name" value="${U.esc(c?.name || '')}">
       </div>
       <div class="form-group">
         <label class="form-label">Relationship</label>
@@ -526,11 +526,11 @@ const App = {
       </div>
       <div class="form-group">
         <label class="form-label">Description</label>
-        <textarea class="form-textarea" id="f-desc" placeholder="How you know them, notes...">${c?.description || ''}</textarea>
+        <textarea class="form-textarea" id="f-desc" placeholder="How you know them, notes...">${U.esc(c?.description || '')}</textarea>
       </div>
       <div class="form-group">
         <label class="form-label">Phone Number</label>
-        <input class="form-input" id="f-phone" type="tel" placeholder="+1 (555) 000-0000" value="${c?.phone || ''}">
+        <input class="form-input" id="f-phone" type="tel" placeholder="+1 (555) 000-0000" value="${U.esc(c?.phone || '')}">
       </div>
 
       <div class="form-group">
@@ -723,7 +723,7 @@ const App = {
 
     const html = `
       <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">
-        ${isEdit ? 'Edit interaction with' : 'Log contact with'} <strong style="color:var(--text);">${c.name}</strong>
+        ${isEdit ? 'Edit interaction with' : 'Log contact with'} <strong style="color:var(--text);">${U.esc(c.name)}</strong>
       </p>
       <div class="form-group">
         <label class="form-label">Date</label>
@@ -742,7 +742,7 @@ const App = {
       </div>
       <div class="form-group">
         <label class="form-label">Notes</label>
-        <textarea class="form-textarea" id="fl-desc" placeholder="What did you talk about?">${desc}</textarea>
+        <textarea class="form-textarea" id="fl-desc" placeholder="What did you talk about?">${U.esc(desc)}</textarea>
       </div>
       <div class="form-actions">
         <button class="btn btn-secondary" onclick="App.closeModal()">Cancel</button>
